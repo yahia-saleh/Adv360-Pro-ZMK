@@ -1,0 +1,145 @@
+// GENERATED from config/hrm/bilateral_layers.dtsi.erb — do not edit.
+// Run `make dtsi` to regenerate.
+//
+// This file is #included inside the `keymap { }` block of adv360.keymap.
+// Each layer contains `&trans` for every position except the 4 same-hand
+// home-row positions, which carry bilateral-chord variants that recover
+// from single-hand mod violations by releasing mods and typing the plain letters.
+
+
+bilateral_left_pinky {
+  display-name = "LeftPinky";
+  bindings = <
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &left_ringy_pinky_bilateral LEFT_PINKY_MOD LEFT_PINKY_KEY &left_middy_pinky_bilateral LEFT_PINKY_MOD LEFT_PINKY_KEY &left_index_pinky_bilateral LEFT_PINKY_MOD LEFT_PINKY_KEY &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans
+  >;
+};
+
+bilateral_left_ringy {
+  display-name = "LeftRingy";
+  bindings = <
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &left_pinky_ringy_bilateral LEFT_RINGY_MOD LEFT_RINGY_KEY &trans &left_middy_ringy_bilateral LEFT_RINGY_MOD LEFT_RINGY_KEY &left_index_ringy_bilateral LEFT_RINGY_MOD LEFT_RINGY_KEY &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans
+  >;
+};
+
+bilateral_left_middy {
+  display-name = "LeftMiddy";
+  bindings = <
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &left_pinky_middy_bilateral LEFT_MIDDY_MOD LEFT_MIDDY_KEY &left_ringy_middy_bilateral LEFT_MIDDY_MOD LEFT_MIDDY_KEY &trans &left_index_middy_bilateral LEFT_MIDDY_MOD LEFT_MIDDY_KEY &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans
+  >;
+};
+
+bilateral_left_index {
+  display-name = "LeftIndex";
+  bindings = <
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &left_pinky_index_bilateral LEFT_INDEX_MOD LEFT_INDEX_KEY &left_ringy_index_bilateral LEFT_INDEX_MOD LEFT_INDEX_KEY &left_middy_index_bilateral LEFT_INDEX_MOD LEFT_INDEX_KEY &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans
+  >;
+};
+
+bilateral_right_pinky {
+  display-name = "RightPinky";
+  bindings = <
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &right_index_pinky_bilateral RIGHT_PINKY_MOD RIGHT_PINKY_KEY
+    &right_middy_pinky_bilateral RIGHT_PINKY_MOD RIGHT_PINKY_KEY &right_ringy_pinky_bilateral RIGHT_PINKY_MOD RIGHT_PINKY_KEY &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans
+  >;
+};
+
+bilateral_right_ringy {
+  display-name = "RightRingy";
+  bindings = <
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &right_index_ringy_bilateral RIGHT_RINGY_MOD RIGHT_RINGY_KEY
+    &right_middy_ringy_bilateral RIGHT_RINGY_MOD RIGHT_RINGY_KEY &trans &right_pinky_ringy_bilateral RIGHT_RINGY_MOD RIGHT_RINGY_KEY &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans
+  >;
+};
+
+bilateral_right_middy {
+  display-name = "RightMiddy";
+  bindings = <
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &right_index_middy_bilateral RIGHT_MIDDY_MOD RIGHT_MIDDY_KEY
+    &trans &right_ringy_middy_bilateral RIGHT_MIDDY_MOD RIGHT_MIDDY_KEY &right_pinky_middy_bilateral RIGHT_MIDDY_MOD RIGHT_MIDDY_KEY &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans
+  >;
+};
+
+bilateral_right_index {
+  display-name = "RightIndex";
+  bindings = <
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &right_middy_index_bilateral RIGHT_INDEX_MOD RIGHT_INDEX_KEY &right_ringy_index_bilateral RIGHT_INDEX_MOD RIGHT_INDEX_KEY &right_pinky_index_bilateral RIGHT_INDEX_MOD RIGHT_INDEX_KEY &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans &trans &trans
+  >;
+};
+
