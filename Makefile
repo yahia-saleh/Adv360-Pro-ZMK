@@ -11,7 +11,24 @@ endif
 
 .PHONY: all left clean_firmware clean_image clean
 
-all:
+DOCKER_RAKE_IMG := adv360-rake
+GENERATED_DTSI  := config/hrm/hrm_settings.dtsi config/hrm/hrm.dtsi config/hrm/bilateral_layers.dtsi
+RAKE_TEMPLATES  := $(wildcard config/hrm/*.dtsi.erb) Rakefile
+
+.PHONY: dtsi dtsi-image clean_dtsi
+
+dtsi: dtsi-image $(GENERATED_DTSI)
+
+$(GENERATED_DTSI): $(RAKE_TEMPLATES)
+	$(DOCKER) run --rm -v $(PWD):/app $(DOCKER_RAKE_IMG) rake dtsi
+
+dtsi-image:
+	$(DOCKER) build -t $(DOCKER_RAKE_IMG) -f Dockerfile.rake . >/dev/null
+
+clean_dtsi:
+	rm -f $(GENERATED_DTSI)
+
+all: dtsi
 	$(shell bin/get_version_local.sh clique >> /dev/null)
 	$(DOCKER) build --tag zmk --file Dockerfile .
 	$(DOCKER) run --rm -it --name zmk \
@@ -23,7 +40,7 @@ all:
 		zmk
 	git checkout config/version.dtsi
 
-left:
+left: dtsi
 	$(shell bin/get_version_local.sh clique >> /dev/null)
 	$(DOCKER) build --tag zmk --file Dockerfile .
 	$(DOCKER) run --rm -it --name zmk \
@@ -41,4 +58,4 @@ clean_firmware:
 clean_image:
 	$(DOCKER) image rm zmk docker.io/zmkfirmware/zmk-build-arm:stable
 
-clean: clean_firmware clean_image
+clean: clean_firmware clean_image clean_dtsi
