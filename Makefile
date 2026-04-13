@@ -11,6 +11,10 @@ endif
 
 .PHONY: all left clean_firmware clean_image clean
 
+# Default goal when running `make` with no args — keeps `all` as the primary
+# target even though the new dtsi rules are physically listed before it.
+.DEFAULT_GOAL := all
+
 DOCKER_RAKE_IMG := adv360-rake
 GENERATED_DTSI  := config/hrm/hrm_settings.dtsi config/hrm/hrm.dtsi config/hrm/bilateral_layers.dtsi
 RAKE_TEMPLATES  := $(wildcard config/hrm/*.dtsi.erb) Rakefile
