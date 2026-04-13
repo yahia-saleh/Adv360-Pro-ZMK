@@ -294,18 +294,23 @@
   &trans      &kp AMPS           &kp SINGLE_QUOTE       &kp DOUBLE_QUOTES       &kp PLUS                                               &kp PERCENT   &kp COLON       &kp AT_SIGN           &trans      &trans   &trans                                            &none            &none            &none          &none             &trans
       >;
     };
-    extra1 { 
-      display-name = "Red";    
+
+    // Bilateral enforcement layers (indices 11-18) — must come BEFORE the
+    // reserved extra1-4 slots below so that LAYER_LeftPinky=11 matches.
+    #include "hrm/bilateral_layers.dtsi"
+
+    extra1 {
+      display-name = "Red";
       status = "reserved";
     };
 
-    extra2 { 
-      display-name = "Purple";    
+    extra2 {
+      display-name = "Purple";
       status = "reserved";
     };
 
-    extra3 { 
-      display-name = "Cyan";    
+    extra3 {
+      display-name = "Cyan";
       status = "reserved";
     };
 
@@ -313,7 +318,5 @@
       display-name = "Yellow";
       status = "reserved";
     };
-
-    #include "hrm/bilateral_layers.dtsi"
   };
 };
