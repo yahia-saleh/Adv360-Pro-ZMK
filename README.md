@@ -1,5 +1,7 @@
 # Kinesis Advantage 360 Pro ZMK Config
 
+> **Personal fork note:** this repo currently hosts two home-row-mod variants on separate branches. See [Home row mod variants](#home-row-mod-variants) below before building or modifying the HRM logic.
+
 ## Modifying the keymap
 
 [The ZMK documentation](https://zmk.dev/docs) covers both basic and advanced functionality and has a table of OS compatibility for keycodes. Please note that the RGB Underglow, Backlight and Power Management sections are not relevant to the Advantage 360 Pro's custom ZMK fork. For more information see [this note](#note)
@@ -90,6 +92,30 @@ Follow the programming instruction on page 8 of the [Quick Start Guide](https://
 > Note: There are also physical reset buttons on both keyboards which can be used to enter and exit the bootloader mode. Their location is described in section 2.7 on page 9 in the [User Manual](https://kinesis-ergo.com/wp-content/uploads/Advantage360-ZMK-KB360-PRO-Users-Manual-v3-10-23.pdf) and use is described in section 5.9 on page 14. 
 
 > Note: Some operating systems wont always treat the drive as ejected after the settings-reset file is flashed or may throw a spurious error, this doesn't mean that the flashing process has failed.
+
+## Home row mod variants
+
+This fork maintains two home-row-mod (HRM) configurations on separate branches so the original setup can be used in production while a more elaborate variant is evaluated.
+
+| Branch | HRM variant | Summary |
+|---|---|---|
+| `V3.0` | **Legacy / urob-style** | Positional cross-hand hold-tap (`hml`, `hmr`, `hm_shift_l`, `hm_shift_r`) defined in `config/includes/mods.dtsi`. Two timing buckets: 200ms for shift, 300ms for other mods. GACS mod order. |
+| `hrm-sunaku-port` | **Sunaku-style** | Full port of [sunaku's Glove80 home-row-mods](https://github.com/sunaku/glove80-keymaps): per-finger timing ramp (index 180ms → pinky 270ms), `tap-preferred` flavor, eight bilateral-enforcement recovery layers, multi-mod chord behaviors, `SHIFT_FORGIVENESS`, `DIFFICULTY_LEVEL` knob, CAGS on macOS. Generated from ERB templates in `config/hrm/` via `rake dtsi` (runs in a tiny Ruby Docker image; invoked automatically from `make`). |
+
+The branches are intentionally kept separate until the sunaku variant has been thoroughly field-tested on the Adv360. Until then, `V3.0` remains the stable branch for daily use, and `hrm-sunaku-port` is experimental.
+
+Full design and implementation notes for the sunaku variant live in [`docs/superpowers/specs/2026-04-12-sunaku-hrm-port-design.md`](docs/superpowers/specs/2026-04-12-sunaku-hrm-port-design.md) and [`docs/superpowers/plans/2026-04-12-sunaku-hrm-port.md`](docs/superpowers/plans/2026-04-12-sunaku-hrm-port.md).
+
+### Building the sunaku-style firmware
+
+On `hrm-sunaku-port` the build flow gains one step:
+
+```shell
+git checkout hrm-sunaku-port
+make                 # runs `make dtsi` (ERB → .dtsi) then the usual firmware build
+```
+
+The `make dtsi` target builds a small `adv360-rake` image from `Dockerfile.rake` and runs `rake dtsi` inside it to regenerate `config/hrm/hrm_settings.dtsi`, `config/hrm/hrm.dtsi`, and `config/hrm/bilateral_layers.dtsi`. The generated files are committed to git so diffs remain visible without needing a local Ruby install.
 
 ### Upgrading from V2 to V3
 
