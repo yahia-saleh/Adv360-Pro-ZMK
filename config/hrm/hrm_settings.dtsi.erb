@@ -1,0 +1,155 @@
+// GENERATED from config/hrm/hrm_settings.dtsi.erb — do not edit.
+// Run `make dtsi` to regenerate.
+
+<%
+  emit_setting_ifndef = lambda do |name, value|
+%>
+#ifndef <%= name %>
+#define <%= name %> <%= value %>
+#endif
+<% end %>
+
+//
+// DIFFICULTY_LEVEL → TAPPING_RESOLUTION (100ms..500ms in 100ms steps; 0 = sunaku default 150ms)
+//
+#ifdef DIFFICULTY_LEVEL
+  #if DIFFICULTY_LEVEL > 0 && DIFFICULTY_LEVEL < 6
+    #ifndef TAPPING_RESOLUTION
+      #define TAPPING_RESOLUTION ((6 - DIFFICULTY_LEVEL) * 100)
+    #endif
+  #endif
+#endif
+
+<%
+  TAPPING_RESOLUTION_DEFAULT = 150
+  emit_setting_ifndef.(:TAPPING_RESOLUTION, TAPPING_RESOLUTION_DEFAULT)
+
+  resolve_tap_timing = lambda do |ms|
+    delta = ms - TAPPING_RESOLUTION_DEFAULT
+    if delta.zero?
+      "TAPPING_RESOLUTION"
+    elsif delta > 0
+      "(TAPPING_RESOLUTION + #{delta})"
+    else
+      "(TAPPING_RESOLUTION - #{-delta})"
+    end
+  end
+%>
+
+//
+// ENFORCE_BILATERAL: on by default (sunaku default). Undef at top of adv360.keymap to disable.
+//
+#ifndef ENFORCE_BILATERAL
+#define ENFORCE_BILATERAL
+#endif
+
+//
+// Per-finger mod assignments.
+//   Default: GACS on Win/Linux, CAGS on macOS (LGUI↔LCTL swap).
+//   Override MACOS_USE_GACS to keep GACS on macOS.
+//
+#ifndef PINKY_FINGER_MOD
+  #if OPERATING_SYSTEM == 'M' && !defined(MACOS_USE_GACS)
+    #define PINKY_FINGER_MOD LCTL
+  #else
+    #define PINKY_FINGER_MOD LGUI
+  #endif
+#endif
+
+<% emit_setting_ifndef.(:RINGY_FINGER_MOD, :LALT) %>
+
+#ifndef MIDDY_FINGER_MOD
+  #if OPERATING_SYSTEM == 'M' && !defined(MACOS_USE_GACS)
+    #define MIDDY_FINGER_MOD LGUI
+  #else
+    #define MIDDY_FINGER_MOD LCTL
+  #endif
+#endif
+
+<% emit_setting_ifndef.(:INDEX_FINGER_MOD, :LSFT) %>
+
+<%
+  # Per-position mod defaults (inherit from finger category unless explicitly set).
+  %w[PINKY RINGY MIDDY INDEX].each do |finger|
+    %w[LEFT RIGHT].each do |hand|
+      emit_setting_ifndef.("#{hand}_#{finger}_MOD", "#{finger}_FINGER_MOD")
+    end
+  end
+%>
+
+//
+// HOMEY (pinky/ring/middle) category timing
+//
+<%
+  emit_setting_ifndef.(:HOMEY_HOLDING_TYPE, '"tap-preferred"')
+  emit_setting_ifndef.(:HOMEY_HOLDING_TIME, resolve_tap_timing.(240))
+  emit_setting_ifndef.(:HOMEY_STREAK_DECAY, resolve_tap_timing.(150))
+  emit_setting_ifndef.(:HOMEY_REPEAT_DECAY, resolve_tap_timing.(300))
+%>
+
+//
+// CHORD (multi-mod) category timing
+//
+<%
+  emit_setting_ifndef.(:CHORD_HOLDING_TYPE, :HOMEY_HOLDING_TYPE)
+  emit_setting_ifndef.(:CHORD_HOLDING_TIME, resolve_tap_timing.(150))
+  emit_setting_ifndef.(:CHORD_STREAK_DECAY, :HOMEY_STREAK_DECAY)
+  emit_setting_ifndef.(:CHORD_REPEAT_DECAY, :HOMEY_REPEAT_DECAY)
+%>
+
+//
+// INDEX (shift) category timing — separate HOLDING_TYPE for faster shift activation
+//
+<%
+  emit_setting_ifndef.(:INDEX_HOLDING_TYPE, '"tap-preferred"')
+  emit_setting_ifndef.(:INDEX_STREAK_DECAY, resolve_tap_timing.(150))
+  emit_setting_ifndef.(:INDEX_REPEAT_DECAY, resolve_tap_timing.(300))
+%>
+
+//
+// Per-finger HOLDING_TIME ramp (weaker fingers wait longer):
+//   index 180ms → middy 210ms → ringy 240ms → pinky 270ms (at TAPPING_RESOLUTION=150).
+//
+<%
+  index_ht = TAPPING_RESOLUTION_DEFAULT + 30  # 180ms
+  middy_ht = index_ht + 30                    # 210ms
+  ringy_ht = middy_ht + 30                    # 240ms
+  pinky_ht = ringy_ht + 30                    # 270ms
+
+  emit_setting_ifndef.(:INDEX_HOLDING_TIME, resolve_tap_timing.(index_ht))
+  emit_setting_ifndef.(:MIDDY_HOLDING_TIME, resolve_tap_timing.(middy_ht))
+  emit_setting_ifndef.(:RINGY_HOLDING_TIME, resolve_tap_timing.(ringy_ht))
+  emit_setting_ifndef.(:PINKY_HOLDING_TIME, resolve_tap_timing.(pinky_ht))
+%>
+
+//
+// Per-finger-hand overrides (inherit from finger unless explicitly set).
+//
+<%
+  FINGERS = %w[pinky ringy middy index]
+  HANDS   = %w[left right]
+  SETTINGS = %w[HOLDING_TYPE HOLDING_TIME STREAK_DECAY REPEAT_DECAY]
+
+  FINGERS.each do |finger|
+    finger_up = finger.upcase
+    SETTINGS.each do |suffix|
+      # Per-finger settings default to HOMEY_* (except INDEX_HOLDING_TYPE / INDEX_STREAK_DECAY
+      # / INDEX_REPEAT_DECAY which are set explicitly above; their #ifndef guards win).
+      emit_setting_ifndef.("#{finger_up}_#{suffix}", "HOMEY_#{suffix}")
+      emit_setting_ifndef.("#{finger_up}_CHORD_#{suffix}", "CHORD_#{suffix}")
+      HANDS.each do |hand|
+        emit_setting_ifndef.("#{hand.upcase}_#{finger_up}_CHORD_#{suffix}",
+                              "#{finger_up}_CHORD_#{suffix}")
+      end
+    end
+  end
+%>
+
+//
+// THUMB (layer access) timing
+//
+<%
+  emit_setting_ifndef.(:THUMB_HOLDING_TYPE, '"balanced"')
+  emit_setting_ifndef.(:THUMB_HOLDING_TIME, resolve_tap_timing.(200))
+  emit_setting_ifndef.(:THUMB_REPEAT_DECAY, resolve_tap_timing.(300))
+%>
