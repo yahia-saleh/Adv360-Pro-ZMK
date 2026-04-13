@@ -11,6 +11,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Generate DTS from ERB
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq ruby
+          for template in config/hrm/*.dtsi.erb; do
+            output="${template%.erb}"
+            ruby -rerb -e "print ERB.new(File.read(ARGV[0]), trim_mode: '-').result" "$template" > "$output"
+          done
       - name: Get version data
         id: get_info
         run: |
@@ -67,6 +75,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Generate DTS from ERB
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq ruby
+          for template in config/hrm/*.dtsi.erb; do
+            output="${template%.erb}"
+            ruby -rerb -e "print ERB.new(File.read(ARGV[0]), trim_mode: '-').result" "$template" > "$output"
+          done
       - name: Get version data
         id: get_info
         run: |
