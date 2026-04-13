@@ -1,0 +1,61 @@
+// GENERATED from config/hrm/bilateral_layers.dtsi.erb — do not edit.
+// Run `make dtsi` to regenerate.
+//
+// This file is #included inside the `keymap { }` block of adv360.keymap.
+// Each layer contains `&trans` for every position except the 4 same-hand
+// home-row positions, which carry bilateral-chord variants that recover
+// from single-hand mod violations by releasing mods and typing the plain letters.
+
+<%
+  FINGERS = %w[pinky ringy middy index]
+  HANDS = %w[left right]
+
+  # Adv360 76-key matrix has positions 0..75. Build a flat ordered binding list.
+  TOTAL_KEYS = 76
+
+  # Home-row anchor positions (must match config/hrm/key_positions.dtsi).
+  HOME_POS = {
+    %w[left pinky]  => 29,
+    %w[left ringy]  => 30,
+    %w[left middy]  => 31,
+    %w[left index]  => 32,
+    %w[right index] => 41,
+    %w[right middy] => 42,
+    %w[right ringy] => 43,
+    %w[right pinky] => 44,
+  }
+
+  emit_layer = lambda do |hand, finger|
+    target       = "#{hand}_#{finger}"
+    layer_name   = "bilateral_#{target}"
+    display_name = "#{hand.capitalize}#{finger.capitalize}"
+    bindings     = Array.new(TOTAL_KEYS, "&trans")
+
+    FINGERS.each do |other|
+      next if other == finger
+      pos = HOME_POS[[hand, other]]
+      # Binding name: e.g., left_middy_pinky_bilateral.
+      # Chord naming: <hand>_<secondary>_<primary>_bilateral where the layer is for the primary.
+      behavior = "#{hand}_#{other}_#{finger}_bilateral"
+      constant = "#{hand.upcase}_#{finger.upcase}"
+      bindings[pos] = "&#{behavior} #{constant}_MOD #{constant}_KEY"
+    end
+%>
+<%= layer_name %> {
+  display-name = "<%= display_name %>";
+  bindings = <
+<%
+    # Print in a readable 7-per-row grid for easier visual debugging.
+    bindings.each_slice(7).with_index do |row, i|
+%>    <%= row.join(" ") %>
+<%
+    end
+%>  >;
+};
+<%
+  end
+
+  HANDS.each do |hand|
+    FINGERS.each { |finger| emit_layer.(hand, finger) }
+  end
+%>
