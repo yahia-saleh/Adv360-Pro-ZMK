@@ -34,10 +34,12 @@
     FINGERS.each do |other|
       next if other == finger
       pos = HOME_POS[[hand, other]]
-      # Binding name: e.g., left_middy_pinky_bilateral.
-      # Chord naming: <hand>_<secondary>_<primary>_bilateral where the layer is for the primary.
-      behavior = "#{hand}_#{other}_#{finger}_bilateral"
-      constant = "#{hand.upcase}_#{finger.upcase}"
+      # Sunaku's chord naming is `<hand>_<primary>_<secondary>_bilateral`, and the
+      # behavior is invoked with the SECONDARY's mod/key so the hold action engages
+      # the secondary mod (stacking on top of the already-held primary) to form
+      # same-hand multi-mod chords like ⌃⌥ or ⌥⇧.
+      behavior = "#{hand}_#{finger}_#{other}_bilateral"
+      constant = "#{hand.upcase}_#{other.upcase}"
       bindings[pos] = "&#{behavior} #{constant}_MOD #{constant}_KEY"
     end
 %>
