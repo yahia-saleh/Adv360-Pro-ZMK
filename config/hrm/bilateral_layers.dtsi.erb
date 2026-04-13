@@ -2,15 +2,26 @@
 // Run `make dtsi` to regenerate.
 //
 // This file is #included inside the `keymap { }` block of adv360.keymap.
-// Each layer contains `&trans` for every position except the 4 same-hand
-// home-row positions, which carry bilateral-chord variants that recover
-// from single-hand mod violations by releasing mods and typing the plain letters.
+// Each layer is auto-activated by the per-finger _hold macro when that finger's
+// home-row mod has fired. Implements sunaku's bilateral-enforcement design:
+//
+//   - Same-hand home-row secondary positions: chord variant (engages secondary mod
+//     on hold → multi-mod chord; releases mods + types plain letters on tap).
+//   - Same-hand primary position: &none (self is already held).
+//   - Same-hand non-home-row typable positions: tap-recovery macro (releases all
+//     mods + types primary's letter then the position's letter). This prevents
+//     lingering holds from turning same-hand presses into accidental shift+letter.
+//   - Opposite-hand home-row: plain &kp to the letter (fast single-mod shortcut,
+//     skips the hold-tap decision latency).
+//   - Opposite-hand non-home-row: &trans (normal pass-through to base layer).
+//
+// Positions without a clean typable keycode (&none, &smart_shift, &mo, &thumb,
+// inner thumb mods) remain as &trans — no recovery needed there.
 
 <%
   FINGERS = %w[pinky ringy middy index]
   HANDS = %w[left right]
 
-  # Adv360 76-key matrix has positions 0..75. Build a flat ordered binding list.
   TOTAL_KEYS = 76
 
   # Home-row anchor positions (must match config/hrm/key_positions.dtsi).
@@ -25,29 +36,72 @@
     %w[right pinky] => 44,
   }
 
+  # Letter at each non-home-row position on each hand, per the Adv360 QWERTY
+  # base layer. Positions NOT in this map become &trans on the bilateral layer.
+  LETTER_AT = {
+    "left"  => {
+       0 => "EQUAL",  1 => "N1",  2 => "N2",  3 => "N3",  4 => "N4",  5 => "N5",
+      14 => "TAB",   15 => "Q",  16 => "W",  17 => "E",  18 => "R",  19 => "T",
+      28 => "ESC",   33 => "G",
+      47 => "Z",     48 => "X",  49 => "C",  50 => "V",  51 => "B",
+    },
+    "right" => {
+       8 => "N6",     9 => "N7", 10 => "N8", 11 => "N9", 12 => "N0", 13 => "MINUS",
+      22 => "Y",     23 => "U",  24 => "I",  25 => "O",  26 => "P",  27 => "BSLH",
+      40 => "H",     45 => "SQT",
+      54 => "N",     55 => "M",  56 => "COMMA", 57 => "DOT", 58 => "FSLH",
+    },
+  }
+
+  # Home-row keycodes per (hand, finger) — used to override opposite-hand
+  # home-row positions with plain &kp so mod+letter shortcuts don't require
+  # another hold-tap decision while primary is active.
+  HOME_LETTER = {
+    %w[left pinky]  => "A",
+    %w[left ringy]  => "S",
+    %w[left middy]  => "D",
+    %w[left index]  => "F",
+    %w[right index] => "J",
+    %w[right middy] => "K",
+    %w[right ringy] => "L",
+    %w[right pinky] => "SEMI",
+  }
+
   emit_layer = lambda do |hand, finger|
     target       = "#{hand}_#{finger}"
     layer_name   = "bilateral_#{target}"
     display_name = "#{hand.capitalize}#{finger.capitalize}"
+    opposite     = (hand == "left") ? "right" : "left"
+    tap_macro    = "#{hand}_#{finger}_tap"
     bindings     = Array.new(TOTAL_KEYS, "&trans")
 
+    # Same-hand home-row: chord variant at secondary positions; &none at primary.
     FINGERS.each do |other|
-      next if other == finger
       pos = HOME_POS[[hand, other]]
-      # Sunaku's chord naming is `<hand>_<primary>_<secondary>_bilateral`, and the
-      # behavior is invoked with the SECONDARY's mod/key so the hold action engages
-      # the secondary mod (stacking on top of the already-held primary) to form
-      # same-hand multi-mod chords like ⌃⌥ or ⌥⇧.
-      behavior = "#{hand}_#{finger}_#{other}_bilateral"
-      constant = "#{hand.upcase}_#{other.upcase}"
-      bindings[pos] = "&#{behavior} #{constant}_MOD #{constant}_KEY"
+      if other == finger
+        bindings[pos] = "&none"
+      else
+        behavior = "#{hand}_#{finger}_#{other}_bilateral"
+        constant = "#{hand.upcase}_#{other.upcase}"
+        bindings[pos] = "&#{behavior} #{constant}_MOD #{constant}_KEY"
+      end
+    end
+
+    # Same-hand non-home-row: tap-recovery macro.
+    LETTER_AT[hand].each do |pos, letter|
+      bindings[pos] = "&#{tap_macro} #{letter}"
+    end
+
+    # Opposite-hand home-row: plain &kp for fast single-mod shortcuts.
+    FINGERS.each do |other|
+      pos = HOME_POS[[opposite, other]]
+      bindings[pos] = "&kp #{HOME_LETTER[[opposite, other]]}"
     end
 %>
 <%= layer_name %> {
   display-name = "<%= display_name %>";
   bindings = <
 <%
-    # Print in a readable 7-per-row grid for easier visual debugging.
     bindings.each_slice(7).with_index do |row, i|
 %>    <%= row.join(" ") %>
 <%
