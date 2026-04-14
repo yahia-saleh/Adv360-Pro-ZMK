@@ -18,28 +18,37 @@
 #include "hrm/hrm_settings.dtsi"
 
 // layers
+//
+// Bilateral enforcement layers come FIRST (lowest-numbered after BASE) so that
+// any functional layer stacked on top wins at shared positions. Without this
+// ordering, holding a home-row mod + activating a functional layer (e.g. Nav)
+// would let the bilateral layer's opposite-hand home-row overrides (&kp J/K/L/;)
+// shadow the functional layer's bindings (e.g. Nav's arrows at those positions).
 #define LAYER_BASE 0
-#define LAYER_KEYPAD 1
-#define LAYER_FN 2
-#define LAYER_MOD 3
-#define LAYER_NAV 4
-#define LAYER_SYM 5
-#define LAYER_NUMFN 6
-#define LAYER_LEFT_BRACKET 7
-#define LAYER_RIGHT_BRACKET 8
-#define LAYER_MEDIA 9
-#define LAYER_SUNAKU_SYM 10
 
-// Bilateral enforcement layers — never selectable via layer-tap; auto-activated
-// by the per-finger _hold macros when a bilateral-variant mod is pressed.
-#define LAYER_LeftPinky  11
-#define LAYER_LeftRingy  12
-#define LAYER_LeftMiddy  13
-#define LAYER_LeftIndex  14
-#define LAYER_RightPinky 15
-#define LAYER_RightRingy 16
-#define LAYER_RightMiddy 17
-#define LAYER_RightIndex 18
+// Bilateral enforcement — never selectable via layer-tap; auto-activated by the
+// per-finger _hold macros when a bilateral-variant mod is pressed.
+#define LAYER_LeftPinky  1
+#define LAYER_LeftRingy  2
+#define LAYER_LeftMiddy  3
+#define LAYER_LeftIndex  4
+#define LAYER_RightPinky 5
+#define LAYER_RightRingy 6
+#define LAYER_RightMiddy 7
+#define LAYER_RightIndex 8
+
+// Functional layers — number higher than bilateral so they take precedence
+// when stacked (e.g. LALT held on S + Nav active → Nav arrows emit under LALT).
+#define LAYER_KEYPAD 9
+#define LAYER_FN 10
+#define LAYER_MOD 11
+#define LAYER_NAV 12
+#define LAYER_SYM 13
+#define LAYER_NUMFN 14
+#define LAYER_LEFT_BRACKET 15
+#define LAYER_RIGHT_BRACKET 16
+#define LAYER_MEDIA 17
+#define LAYER_SUNAKU_SYM 18
 
 #define MEH LC(LS(LALT))
 
@@ -84,13 +93,18 @@
 //    ├──────────────┼────────────────┼─────────────┼─────────────┼────────────────────┼────────────┘                 ┌─────────────────────┬──────┼──────────────────────┤       ├───────────────────────┼──────────────────────┬───────────────────────────┐                  └────────────┼────────────────────┼────────────────┼────────────────┼────────────────┼──────────────┤
 //    │     mo 2     │                │             │             │                    │                              │ lt laltYER_NAV bspc │ del  │ lt laltYER_MEDIA end │       │ lt laltYER_MEDIA pgdn │ lt laltYER_NUMFN ent │ lt laltYER_SUNAKU_SYM spc │                               │                    │                │                │                │     mo 2     │
 //    └──────────────┴────────────────┴─────────────┴─────────────┴────────────────────┘                              └─────────────────────┴──────┴──────────────────────┘       └───────────────────────┴──────────────────────┴───────────────────────────┘                               └────────────────────┴────────────────┴────────────────┴────────────────┴──────────────┘
-  &kp EQUAL      &lt LAYER_LEFT_BRACKET N1   &kp N2        &kp N3        &lt LAYER_RIGHT_BRACKET N4   &kp N5       &none                                                                                                                                                                        &mo 3   &kp N6       &lt LAYER_LEFT_BRACKET N7   &kp N8                     &kp N9                      &lt LAYER_RIGHT_BRACKET N0   &kp MINUS
+  &kp EQUAL      &lt LAYER_LEFT_BRACKET N1   &kp N2        &kp N3        &lt LAYER_RIGHT_BRACKET N4   &kp N5       &none                                                                                                                                                                        &mo LAYER_MOD   &kp N6       &lt LAYER_LEFT_BRACKET N7   &kp N8                     &kp N9                      &lt LAYER_RIGHT_BRACKET N0   &kp MINUS
   &kp TAB        &kp Q                       &kp W         &kp E         &kp R                        &kp T        &none                                                                                                                                                                        &none   &kp Y        &kp U                       &lt LAYER_LEFT_BRACKET I   &lt LAYER_RIGHT_BRACKET O   &kp P                        &kp BSLH
   &kp ESC        &LeftPinky(A,0)             &LeftRingy(S,0)   &LeftMiddy(D,0)   &LeftIndex(F,0)          &hml_meh MEH G   &none                                    &kp LSHIFT   &kp LALT                      &kp LGUI                &kp LSHIFT                                                       &none   &hmr_meh MEH H   &RightIndex(J,0)         &RightMiddy(K,0)                &RightRingy(L,0)                 &RightPinky(SEMI,0)              &kp SQT
   &smart_shift   &kp Z                       &kp X         &kp C         &kp V                        &kp B                                                              &kp HOME                      &kp PG_UP                                                                                        &kp N        &kp M                       &kp COMMA                  &kp DOT                     &kp FSLH                     &smart_shift
-  &mo 2          &none                       &none         &none         &none                                                         &thumb LAYER_NAV BSPC   &kp DEL      &thumb LAYER_MEDIA END           &thumb LAYER_MEDIA PG_DN   &thumb LAYER_NUMFN ENTER   &thumb LAYER_SUNAKU_SYM SPACE                                    &none                       &none                      &none                       &none                        &mo 2
+  &mo LAYER_FN   &none                       &none         &none         &none                                                         &thumb LAYER_NAV BSPC   &kp DEL      &thumb LAYER_MEDIA END           &thumb LAYER_MEDIA PG_DN   &thumb LAYER_NUMFN ENTER   &thumb LAYER_SUNAKU_SYM SPACE                                    &none                       &none                      &none                       &none                        &mo LAYER_FN
       >;
     };
+
+    // Bilateral enforcement layers (indices 1-8) — placed here so functional
+    // layers below have higher numbers and win when stacked on top of bilateral.
+    #include "hrm/bilateral_layers.dtsi"
+
     keypad {
       display-name = "Kp";
       bindings = <
@@ -105,11 +119,11 @@
 //    ├──────┼───┼──────┼──────┼──────┼───┘                 ┌──────┬──────┼──────┤       ├──────┼──────┬───┐                  └───┼──────┼──────┼──────┼──────┼──────┤
 //    │ mo 2 │ ` │ caps │ left │ rght │                     │ bspc │ del  │ end  │       │ pgdn │ ent  │ 0 │                      │  up  │ down │ kp_. │  ]   │ mo 2 │
 //    └──────┴───┴──────┴──────┴──────┘                     └──────┴──────┴──────┘       └──────┴──────┴───┘                      └──────┴──────┴──────┴──────┴──────┘
-  &kp EQUAL   &kp N1      &kp N2     &kp N3     &kp N4      &kp N5   &trans                                                                                                         &mo 3   &kp N6   &kp KP_NUM   &kp KP_EQUAL   &kp KP_DIVIDE   &kp KP_MULTIPLY   &kp MINUS
+  &kp EQUAL   &kp N1      &kp N2     &kp N3     &kp N4      &kp N5   &trans                                                                                                         &mo LAYER_MOD   &kp N6   &kp KP_NUM   &kp KP_EQUAL   &kp KP_DIVIDE   &kp KP_MULTIPLY   &kp MINUS
   &kp TAB     &kp Q       &kp W      &kp E      &kp R       &kp T    &none                                                                                                          &none   &kp Y    &kp KP_N7    &kp KP_N8      &kp KP_N9       &kp KP_MINUS      &kp BSLH
   &kp ESC     &kp A       &kp S      &kp D      &kp F       &kp G    &none                           &kp LCTRL   &kp LALT           &kp LGUI    &kp RCTRL                           &none   &kp H    &kp KP_N4    &kp KP_N5      &kp KP_N6       &kp KP_PLUS       &kp SQT
   &kp LSHFT   &kp Z       &kp X      &kp C      &kp V       &kp B                                                &kp HOME           &kp PG_UP                                               &kp N    &kp KP_N1    &kp KP_N2      &kp KP_N3       &kp KP_ENTER      &kp RSHFT
-  &mo 2       &kp GRAVE   &kp CAPS   &kp LEFT   &kp RIGHT                                 &kp BSPC   &kp DEL     &kp END            &kp PG_DN   &kp ENTER   &kp KP_N0                                &kp UP       &kp DOWN       &kp KP_DOT      &kp RBKT          &mo 2
+  &mo LAYER_FN       &kp GRAVE   &kp CAPS   &kp LEFT   &kp RIGHT                                 &kp BSPC   &kp DEL     &kp END            &kp PG_DN   &kp ENTER   &kp KP_N0                                &kp UP       &kp DOWN       &kp KP_DOT      &kp RBKT          &mo LAYER_FN
       >;
     };
     fn {
@@ -126,7 +140,7 @@
 //    ├─────┼─────┼─────┼─────┼─────┼─────┘                 ┌─────┬─────┼─────┤       ├─────┼─────┬─────┐                  └─────┼─────┼─────┼─────┼─────┼─────┤
 //    │     │     │     │     │     │                       │     │     │     │       │     │     │     │                        │     │     │     │     │     │
 //    └─────┴─────┴─────┴─────┴─────┘                       └─────┴─────┴─────┘       └─────┴─────┴─────┘                        └─────┴─────┴─────┴─────┴─────┘
-  &kp F1   &kp F2   &kp F3   &kp F4   &kp F5   &kp F6   &none                                                                                         &mo 3   &kp F7   &kp F8   &kp F9   &kp F10   &kp F11   &kp F12
+  &kp F1   &kp F2   &kp F3   &kp F4   &kp F5   &kp F6   &none                                                                                         &mo LAYER_MOD   &kp F7   &kp F8   &kp F9   &kp F10   &kp F11   &kp F12
   &trans   &trans   &trans   &trans   &trans   &trans   &none                                                                                         &none   &trans   &trans   &trans   &trans    &trans    &trans
   &trans   &trans   &trans   &trans   &trans   &trans   &none                        &trans   &trans           &trans   &trans                        &none   &trans   &trans   &trans   &trans    &trans    &trans
   &trans   &trans   &trans   &trans   &trans   &trans                                         &trans           &trans                                         &trans   &trans   &trans   &trans    &trans    &trans
@@ -169,7 +183,7 @@
 //    └─────┴─────┴─────┴─────┴─────┘                       └─────┴─────┴─────┘       └─────┴─────┴─────┘                             └────────────┴───────────┴──────────┴───────────┴────────────┘
   &none    &none    &none    &none    &none    &none   &trans                                                                                         &trans   &none       &none        &none       &none       &none        &none
   &none    &none    &none    &none    &none    &none   &none                                                                                          &trans   &mac_redo   &mac_paste   &mac_copy   &mac_cut    &mac_undo    &none
-  &none    &trans   &trans   &trans   &trans   &none   &none                         &trans   &trans           &trans   &trans                        &none    &kp LEFT    &kp DOWN     &kp UP      &kp RIGHT   &caps_word   &kp DEL
+  &none    &kp LEFT_PINKY_MOD   &kp LEFT_RINGY_MOD   &kp LEFT_MIDDY_MOD   &kp LEFT_INDEX_MOD   &none   &none                         &trans   &trans           &trans   &trans                        &none    &kp LEFT    &kp DOWN     &kp UP      &kp RIGHT   &caps_word   &kp DEL
   &none    &none    &none    &none    &none    &none                                          &trans           &trans                                          &kp INS     &kp HOME     &kp PG_UP   &kp PG_DN   &kp END      &mac_emoji
   &trans   &none    &none    &none    &none                                 &trans   &trans   &trans           &trans   &trans   &trans                                    &none        &none       &none       &none        &trans
       >;
@@ -207,11 +221,11 @@
 //    ├──────┼─────┼──────┼──────┼──────┼───┘                 ┌──────┬──────┼──────┤       ├──────┼──────┬───┐                  └───┼──────┼──────┼──────┼──────┼──────┤
 //    │ mo 2 │  `  │ caps │ left │ rght │                     │ bspc │ del  │ end  │       │ pgdn │ ent  │ 0 │                      │  up  │ down │ kp_. │  ]   │ mo 2 │
 //    └──────┴─────┴──────┴──────┴──────┘                     └──────┴──────┴──────┘       └──────┴──────┴───┘                      └──────┴──────┴──────┴──────┴──────┘
-  &kp EQUAL   &kp N1      &kp N2     &kp N3     &kp N4      &kp N5   &trans                                                                                                         &mo 3   &kp N6   &kp KP_NUM   &kp KP_EQUAL   &kp KP_DIVIDE   &kp KP_MULTIPLY   &kp MINUS
+  &kp EQUAL   &kp N1      &kp N2     &kp N3     &kp N4      &kp N5   &trans                                                                                                         &mo LAYER_MOD   &kp N6   &kp KP_NUM   &kp KP_EQUAL   &kp KP_DIVIDE   &kp KP_MULTIPLY   &kp MINUS
   &kp TAB     &kp F12     &kp F7     &kp F8     &kp F9      &kp T    &none                                                                                                          &none   &kp Y    &kp KP_N7    &kp KP_N8      &kp KP_N9       &kp KP_MINUS      &kp BSLH
   &kp ESC     &kp F11     &kp F4     &kp F5     &kp F6      &kp G    &none                           &kp LCTRL   &kp LALT           &kp LGUI    &kp RCTRL                           &none   &kp H    &kp KP_N4    &kp KP_N5      &kp KP_N6       &kp KP_PLUS       &kp SQT
   &kp LSHFT   &kp F10     &kp F1     &kp F2     &kp F3      &kp B                                                &kp HOME           &kp PG_UP                                               &kp N    &kp KP_N1    &kp KP_N2      &kp KP_N3       &kp KP_ENTER      &kp RSHFT
-  &mo 2       &kp GRAVE   &kp CAPS   &kp LEFT   &kp RIGHT                                 &kp BSPC   &kp DEL     &kp END            &kp PG_DN   &kp ENTER   &kp KP_N0                                &kp UP       &kp DOWN       &kp KP_DOT      &kp RBKT          &mo 2
+  &mo LAYER_FN       &kp GRAVE   &kp CAPS   &kp LEFT   &kp RIGHT                                 &kp BSPC   &kp DEL     &kp END            &kp PG_DN   &kp ENTER   &kp KP_N0                                &kp UP       &kp DOWN       &kp KP_DOT      &kp RBKT          &mo LAYER_FN
       >;
     };
     left_bracket {
@@ -294,10 +308,6 @@
   &trans      &kp AMPS           &kp SINGLE_QUOTE       &kp DOUBLE_QUOTES       &kp PLUS                                               &kp PERCENT   &kp COLON       &kp AT_SIGN           &trans      &trans   &trans                                            &none            &none            &none          &none             &trans
       >;
     };
-
-    // Bilateral enforcement layers (indices 11-18) — must come BEFORE the
-    // reserved extra1-4 slots below so that LAYER_LeftPinky=11 matches.
-    #include "hrm/bilateral_layers.dtsi"
 
     extra1 {
       display-name = "Red";
