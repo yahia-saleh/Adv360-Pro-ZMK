@@ -76,3 +76,11 @@ mac_redo: macos_redo {
       bindings = <&skq LSHFT>, <&caps_word>;
       mods = <(MOD_LSFT|MOD_RSFT)>;
     };
+
+    // ZMK tracks one active press per mod-morph. The two Shifts can overlap.
+    smart_shift_right: smart_shift_right_macro {
+      compatible = "zmk,behavior-mod-morph";
+      #binding-cells = <0>;
+      bindings = <&skq LSHFT>, <&caps_word>;
+      mods = <(MOD_LSFT|MOD_RSFT)>;
+    };
